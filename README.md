@@ -1,12 +1,16 @@
-# scenes — photographs rebuilt as procedural 3D scenes
+# Scenes in Three.js
+
+[Open Hanami Garden](https://yanfengliu.github.io/scenes/?scene=garden) to explore a Japanese pond with Gaussian splat foliage, curved cherry trees, a stone lantern and a red footbridge. Drag with one finger to orbit and pinch to zoom. Use the arrows or start a tour of the four views. The light menu switches between daylight, sunset and moonlight.
+
+The garden generates its own bark, stone, moss, timber and flowers from fixed seeds. It has no reference photo. Run `SCENE=garden npm test` for its rendering, orbit, touch and phone rotation checks.
 
 `japan.webp` is a photograph of a stepped street in Kyoto's Higashiyama district at sunset: a weeping cherry in full bloom over stone steps, machiya townhouses with kawara roofs on both sides, a forested hill and hazy mountains behind, the sun low behind the ridge.
 
 `whitehouse.webp` is a photograph of the White House's north front on a June midday: the columned and pedimented North Portico behind its lawn, the white fountain on the centre line, the red flower bed, the trees closing the frame's edges.
 
-`index.html` rebuilds each of them in Three.js. A scene loads framed exactly like the photograph it was built from. Drag to orbit, scroll or pinch to zoom, and press `R` (or the button) to return to the photo view.
+`index.html` rebuilds both photographs in Three.js. A scene loads framed exactly like the photograph it was built from. Drag to orbit, scroll or pinch to zoom, and press `R` (or the button) to return to the photo view.
 
-The dropdown next to that button picks the scene, and `?scene=<id>` in the URL names one directly. Each scene is an entry in `src/scenes.js` pointing at the folder that builds it, and the entry is also where the tools read that scene's reference photo, frame size and output paths from. Two scenes so far: `japan` (the default, what a bare URL loads) and `whitehouse`.
+The dropdown next to that button picks the scene, and `?scene=<id>` in the URL names one directly. Each scene is an entry in `src/scenes.js` pointing at the folder that builds it, and the entry is also where the tools read that scene's reference photo, frame size and output paths from. Choose `japan` (the default), `whitehouse` or `garden`. In the garden the scene selector is the title at the top left.
 
 Everything in them is procedural. There are no downloaded models, no image assets beyond the two reference photographs, and no build step: the page is `index.html` plus the modules in `src/`, and the only runtime download is a pinned copy of Three.js from a CDN.
 

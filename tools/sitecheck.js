@@ -11,8 +11,8 @@
 // is the check that makes it one for that class.
 //
 // WHAT IT CHECKS, and it is the registry's own list rather than a second copy of it: for every entry in
-// `SCENES`, the scene's `entry` (resolved from `src/`, the way index.html resolves it) and its `photo` (repo
-// root, which is where the page fetches it from) must exist in the collected directory, and `index.html`
+// `SCENES`, the scene's `entry` (resolved from `src/`, the way index.html resolves it) and, for a photo scene, its `photo` (repo
+// root, which is where the page fetches it from) must exist in the collected directory. Interactive scenes require their entire source folder, and `index.html`
 // must be there. A scene added to the registry tomorrow is checked the moment its entry is added, which is
 // the property the old collection step did not have and could not have.
 //
@@ -22,9 +22,9 @@
 // scene whose entry imports something the collection missed (an asset, a data file) passes too -- the
 // collection copies `src/.` whole and every `*.webp`, which is the shape that makes this bound small, not
 // zero. The browser gates are what prove a scene runs; this one proves it was shipped.
-import { existsSync } from 'node:fs';
-import { join, resolve, posix } from 'node:path';
-import { isMainModule } from './serve.js';
+import { existsSync, readdirSync } from 'node:fs';
+import { join, resolve, posix, relative } from 'node:path';
+import { isMainModule, REPO_ROOT } from './serve.js';
 import { SCENES } from '../src/scenes.js';
 
 // `entry` is written the way an importer writes it (`./whitehouse/main.js`), and the page resolves it
@@ -33,6 +33,16 @@ export function siteCheck(dir) {
   const root = resolve(dir);
   const wanted = [{ scene: '(page)', what: 'index.html', path: 'index.html' }];
   for (const scene of SCENES) {
+    if (scene.kind === 'interactive' && scene.entry) {
+      const folder = posix.join('src', posix.dirname(scene.entry))
+      wanted.push({ scene: scene.id, what: 'entry', path: posix.join('src', scene.entry) })
+      for (const file of readdirSync(join(REPO_ROOT, folder), { recursive: true, withFileTypes: true })) {
+        if (!file.isFile()) continue
+        const path = posix.join(folder, relative(join(REPO_ROOT, folder), file.parentPath), file.name)
+        if (path !== posix.join('src', scene.entry)) wanted.push({ scene: scene.id, what: 'source', path })
+      }
+      continue
+    }
     if (!scene.entry || !scene.photo) {
       throw new Error(`the registry entry for "${scene.id}" names no entry or no photo: got entry=${JSON.stringify(scene.entry)} photo=${JSON.stringify(scene.photo)}. Every scene has both (src/scenes.js), and a check that cannot find them here would pass on an artifact that cannot load the scene.`);
     }

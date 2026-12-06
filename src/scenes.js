@@ -45,6 +45,16 @@ export const SCENES = [
     thresholds: 'docs/work/2_white-house-scene/scores.md',
     sourcePaths: ['index.html', 'src', 'src/whitehouse'],
   },
+  {
+    id: 'garden',
+    title: 'Hanami Garden',
+    entry: './garden/main.js',
+    // Original scene with interactive camera checks and no reference photograph.
+    kind: 'interactive',
+    shot: { width: 1440, height: 900 },
+    out: 'out/garden',
+    sourcePaths: ['index.html', 'src', 'src/garden'],
+  },
 ];
 
 // What a bare URL loads, and what an unknown ?scene= falls back to. The TOOLS default to 'japan' by id

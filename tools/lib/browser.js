@@ -7,6 +7,14 @@ export const WEBGL_ARGS = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklis
 export const GPU_ARGS = [...WEBGL_ARGS, '--use-angle=d3d11', '--enable-gpu-rasterization'];
 
 export function launch({ gpu = false } = {}) {
+  // macOS has no D3D11. Select Metal for hardware gates and keep the
+  // scored frame explicitly on SwiftShader, including on Apple silicon.
+  if (process.platform === 'darwin') {
+    return chromium.launch({
+      channel: gpu ? 'chromium' : undefined,
+      args: [...WEBGL_ARGS, ...(gpu ? ['--enable-gpu', '--use-angle=metal'] : ['--use-angle=swiftshader'])],
+    });
+  }
   return chromium.launch({ args: gpu ? GPU_ARGS : WEBGL_ARGS });
 }
 
