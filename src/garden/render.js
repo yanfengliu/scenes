@@ -12,6 +12,7 @@ export function createRenderer(canvas, { cloud, surfaces }) {
   const screenCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const uniforms = {
     garden: { value: garden.texture },
+    sunDirection: surfaces.sunDirection,
     mirror: { value: mirror.texture },
     viewBasis: { value: new THREE.Matrix3() },
     field: { value: new THREE.Vector2() },

@@ -365,6 +365,7 @@ export function createSurfaces(maps) {
     shadow.depthTexture = new THREE.DepthTexture(2048, 2048)
     const uniforms = {
       ...maps,
+      sunDirection: { value: sun.position.clone().normalize() },
       mirrorSign: { value: 1 },
       sunMatrix: {
         value: new THREE.Matrix4().multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse),
@@ -411,7 +412,7 @@ export function createSurfaces(maps) {
       uniforms.lighting.value = lighting
       uniforms.focusDistance.value = focusDistance
     }
-    return { mesh, bake, prepare }
+    return { mesh, bake, prepare, sunDirection: uniforms.sunDirection }
   }
   return { rock, lantern, cylinder, limb, iris, lily, finish }
 }

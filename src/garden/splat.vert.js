@@ -22,6 +22,7 @@ void main() {
   vec4 axis = readData(i + 1);
   vec4 pigment = readData(i + 2);
   vec3 color = pigment.rgb;
+  vec3 source = center.xyz;
   center.y *= reflection;
   axis.y *= reflection;
   vec3 p = (modelViewMatrix * vec4(center.xyz, 1.)).xyz;
@@ -61,7 +62,7 @@ void main() {
   float fog = 1. - exp(-0.078 * max(0., -p.z - 11.));
   distanceHaze = fog;
   vec3 haze = vec3(.84,.89,.84);
-  float sunlight = sin(dot(center.xz,vec2(2.7,1.4))) + sin(dot(center.xy,vec2(4.8,2.7)));
+  float sunlight = sin(dot(source.xz,vec2(2.7,1.4))) + sin(dot(source.xy,vec2(4.8,2.7)));
   color *= .87 + .14 * sunlight + .065 * sin(center.z*11.);
   if (lighting == 1.) {
     color *= vec3(1.15, 0.78, 0.63);

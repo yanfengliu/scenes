@@ -125,21 +125,25 @@ test('each generated material adds visible surface variation in WebGL', async (t
     camera.position.y = 1
     camera.lookAt(0, -1, 0)
     const mirror = render()
-    const reflected = camera.matrixWorld.clone()
-    for (const i of [1, 5, 9, 13]) reflected.elements[i] *= -1
-    const saved = camera.matrix.clone()
-    camera.matrixAutoUpdate = false
-    camera.matrix.copy(reflected)
-    camera.matrixWorldNeedsUpdate = true
+    camera.position.y = -1
+    camera.lookAt(0, 1, 0)
     scene.prepare(1, 0, 7)
     const physical = render()
-    camera.matrix.copy(saved)
-    camera.matrixAutoUpdate = true
     camera.position.set(0, 2.85, 8)
     camera.lookAt(0, 1, 0)
-    const mismatch = physical.filter((v, i) => i % 4 === 0 && Math.abs(v - mirror[i]) > 3).length
+    let mismatch = 0
+    for (let y = 0; y < 400; y++) {
+      for (let x = 0; x < 640; x++) {
+        const a = physical[4 * (640 * y + x)]
+        const b = mirror[4 * (640 * (399 - y) + x)]
+        if (Math.abs(a - b) > 3) mismatch++
+      }
+    }
     if (mismatch > 30) throw Error('reflection highlights disagree at ' + mismatch + ' pixels')
     const { geometry, material } = scene.mesh
+    if (scene.sunDirection !== material.uniforms.sunDirection) throw Error('missing shared sun')
+    const { default: pondShader } = await import('/src/garden/pond.frag.js')
+    if (!pondShader.includes('sunDirection')) throw Error('pond highlights need the same sun')
     const { normal, pigment, uv } = geometry.attributes
     const indices = geometry.index.array
     const reference = geometry.clone()
@@ -238,6 +242,21 @@ test('an asymmetric leaf spray stays oriented when its projected axis passes ver
     }
     const a = render(-0.0001),
       b = render(0.0001)
+    const leaf = new Splats()
+    leaf.add(0.1, 0.62, -3, 0.22, 0x888888, 1)
+    const spray = leaf.finish()
+    function brightness(sign) {
+      camera.rotation.z = 0
+      camera.updateMatrixWorld()
+      spray.prepare(camera, canvas, sign, 0, 3)
+      renderer.render(spray.mesh, camera)
+      const gl = renderer.getContext()
+      const data = new Uint8Array(128 * 128 * 4)
+      gl.readPixels(0, 0, 128, 128, gl.RGBA, gl.UNSIGNED_BYTE, data)
+      return data.reduce((sum, v, i) => sum + (i % 4 === 0 ? v : 0), 0)
+    }
+    const lit = brightness(1)
+    if (!lit || Math.abs(brightness(-1) / lit - 1) > 0.01) throw Error('mirror changed leaf brightness')
     return {
       lit: a.filter((v) => v > 60).length,
       change: a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length,
@@ -384,7 +403,7 @@ test('production garden renders and responds to the desktop controls', { timeout
   await page.clock.install({ time: start })
   await page.clock.pauseAt(new Date(start.getTime() + 60000))
   await page.reload()
-  await page.waitForFunction(() => Boolean(document.querySelector('#next').onclick), null, { polling: 50 })
+  await page.waitForFunction(() => Boolean(document.querySelector('#next')?.onclick), null, { polling: 50 })
   await page.clock.fastForward(32)
   await page.clock.fastForward(500)
   await page.keyboard.press('ArrowRight')
@@ -440,8 +459,10 @@ test('mobile drag, pinch, rotation and scene selection', { timeout: 120000 }, as
   assert.equal(orbit.yaw, zoom.yaw, 'pinching does not rotate')
   await touch('touchEnd')
   await page.locator('#reset').tap()
+  await page.waitForFunction((fov) => window.__scene.describe().fov === fov, initial.fov, { timeout: 2500 })
   assert.equal((await state()).fov, initial.fov)
   await page.locator('#next').tap()
+  await page.getByRole('heading', { name: 'Stone Lantern' }).waitFor({ timeout: 2500 })
   assert.equal((await state()).view, 'Stone Lantern')
   await page.locator('#light').tap()
   await page.getByRole('button', { name: 'Sunset', exact: true }).tap()
@@ -460,6 +481,8 @@ test('mobile drag, pinch, rotation and scene selection', { timeout: 120000 }, as
           width < 44 || height < 44 || !el.contains(top) ? [el.id] : []
       })
       const s = window.__scene
+      const height = s.renderer.domElement.getBoundingClientRect().height
+      if (Math.abs(height - visualViewport.height) > 1) throw Error('canvas does not fit the visible viewport')
       s.render()
       const gl = s.renderer.getContext()
       const pixels = new Uint8Array(96 * 96 * 4)

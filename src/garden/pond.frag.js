@@ -6,6 +6,7 @@ uniform vec2 field;
 uniform float eyeHeight;
 uniform vec2 eyeXZ;
 uniform float time;
+uniform vec3 sunDirection;
 uniform float lighting;
 varying vec2 uvScreen;
 
@@ -23,7 +24,7 @@ float noise(vec2 p) {
 void main() {
   vec2 ndc = uvScreen * 2. - 1.;
   vec3 ray = normalize(viewBasis * vec3(ndc * field, -1.));
-  vec3 sun = normalize(vec3(-.32,.33,-1.));
+  vec3 sun = sunDirection;
   vec3 horizon = vec3(.99,.96,.82);
   vec3 sky = vec3(.60,.82,.88);
   vec3 water = vec3(.055,.23,.225);

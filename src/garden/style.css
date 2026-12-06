@@ -107,7 +107,7 @@ header {
 }
 #hud { inset: 0; display: block; }
 #loading { z-index: 5; }
-#scene { height: 100dvh; }
+canvas#scene { height: 100dvh; }
 dialog { pointer-events: auto; }
 header { z-index: 3; }
 nav {

@@ -1,5 +1,6 @@
 export default /* glsl */ `
 uniform mat4 sunMatrix;
+uniform vec3 sunDirection;
 uniform sampler2D barkMap;
 uniform sampler2D woodMap;
 uniform sampler2D rockMap;
@@ -116,7 +117,7 @@ void main(){
     base*=.68+texture2D(rockMap,world.xy+world.zy).g;
     sheen=.68;
   }
-  vec3 sun=normalize(vec3(-9.,16.,6.));
+  vec3 sun=sunDirection;
   float day=sunVisibility(n);
   n=reliefNormal(n,relief);
   float dapple=noise(world.xz*1.3+world.y*.35)*.65+noise(world.xz*5.)*.35;
