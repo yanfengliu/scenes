@@ -75,11 +75,15 @@ const skipped = [];
 // SCENES[0], so `SCENE=whitehouse npm test` reported a shimmer and a blackout verdict about scene 1 under
 // the whitehouse's name. The evidence marker is what makes that impossible to repeat silently.
 const SCENE_MARKER = ['scene: '];
-const GATES = scene.id === 'garden' ? [
+// Interactive scenes have no source photograph or ACES post chain. Each
+// supplies its own browser checks and markers for the completed work.
+const interactive = {
+  garden: ['garden controls passed', 'mobile gestures passed'],
+  station: ['station rendering and controls passed'],
+};
+const GATES = scene.kind === 'interactive' ? [
   ['tools/import-inert.js', ['import-inert:'], null, ''],
-  // The garden has no source photograph or ACES post chain. Render its own
-  // shader, check detail and stability, and drive real mouse and touch inputs.
-  ['test/garden.test.js', ['garden controls passed', 'mobile gestures passed', ...SCENE_MARKER], ['garden'], ''],
+  [`test/${scene.id}.test.js`, [...interactive[scene.id], ...SCENE_MARKER], [scene.id], ''],
 ] : [
   // First, and it opens no browser: every tool must load and do nothing when imported. It runs before
   // the rest because it is the cheapest gate here (about 7 s) and because a tool that runs itself on
@@ -187,9 +191,9 @@ for (const [script, markers, scenes, why] of GATES) {
   await run(script, markers, markers.includes('scene: '));
 }
 
-if (scene.id === 'garden') {
-  console.log('PASS garden interaction and rendering gates (no reference photograph)')
-  process.exit(0)
+if (scene.kind === 'interactive') {
+  console.log(`PASS ${scene.id} interaction and rendering gates (no reference photograph)`);
+  process.exit(0);
 }
 
 // ---- thresholds, one file per scene -------------------------------------------------------------

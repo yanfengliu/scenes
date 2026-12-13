@@ -55,6 +55,15 @@ export const SCENES = [
     out: 'out/garden',
     sourcePaths: ['index.html', 'src', 'src/garden'],
   },
+  {
+    id: 'station',
+    title: 'Amamiya Station',
+    entry: './station/main.js',
+    kind: 'interactive',
+    shot: { width: 1440, height: 900 },
+    out: 'out/station',
+    sourcePaths: ['index.html', 'src', 'src/garden/order.js', 'src/station'],
+  },
 ];
 
 // What a bare URL loads, and what an unknown ?scene= falls back to. The TOOLS default to 'japan' by id

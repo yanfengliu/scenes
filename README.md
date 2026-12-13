@@ -1,5 +1,9 @@
 # Scenes in Three.js
 
+[Open Amamiya Station](https://yanfengliu.github.io/scenes/?scene=station) to see a schoolgirl waiting out the rain beside a vending machine. Drag to orbit, scroll to zoom, press `R` to reset, or pause to compare the same frame in three modes. **Pixels** adds a low-resolution grid, ordered dithering and stepped colour. **Splats** shows the smooth full-resolution render. **Points** marks the centre of each Gaussian.
+
+The scene is an original test of [Eddie Lee's diorama technique](https://x.com/eddietree/status/2123920955353538711). Lee describes [parametric scene generation](https://x.com/eddietree/status/2124199314193039578) and [Gaussian splats with pixel post-processing](https://x.com/eddietree/status/2124199061771473143). Here the station, passenger and rain are generated from code. Each splat carries a centre, radius, axis, colour, opacity, normal and animation data. The camera sorts the projected ellipses back to front. A mirrored view supplies puddle reflections. Run `SCENE=station npm test` for the rendering and control checks.
+
 [Open Hanami Garden](https://yanfengliu.github.io/scenes/?scene=garden) to explore a Japanese pond with Gaussian splat foliage, curved cherry trees, a stone lantern and a red footbridge. Drag with one finger to orbit and pinch to zoom. Use the arrows or start a tour of the four views. The light menu switches between daylight, sunset and moonlight.
 
 The garden generates its own bark, stone, moss, timber and flowers from fixed seeds. It has no reference photo. Run `SCENE=garden npm test` for its rendering, orbit, touch and phone rotation checks.
@@ -10,7 +14,7 @@ The garden generates its own bark, stone, moss, timber and flowers from fixed se
 
 `index.html` rebuilds both photographs in Three.js. A scene loads framed exactly like the photograph it was built from. Drag to orbit, scroll or pinch to zoom, and press `R` (or the button) to return to the photo view.
 
-The dropdown next to that button picks the scene, and `?scene=<id>` in the URL names one directly. Each scene is an entry in `src/scenes.js` pointing at the folder that builds it, and the entry is also where the tools read that scene's reference photo, frame size and output paths from. Choose `japan` (the default), `whitehouse` or `garden`. In the garden the scene selector is the title at the top left.
+The scene dropdown changes the view, and `?scene=<id>` in the URL names one directly. Each entry in `src/scenes.js` identifies its module, frame size, output paths and optional reference photo. Choose `japan` (the default), `whitehouse`, `garden` or `station`. In the garden the selector is the title at the top left. At the station it's the name in the bottom toolbar.
 
 Everything in them is procedural. There are no downloaded models, no image assets beyond the two reference photographs, and no build step: the page is `index.html` plus the modules in `src/`, and the only runtime download is a pinned copy of Three.js from a CDN.
 

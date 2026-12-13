@@ -1,0 +1,94 @@
+/* Loaded only by the station. The shared picker stays a native select. */
+canvas#scene {
+  cursor: grab;
+}
+canvas#scene:active {
+  cursor: grabbing;
+}
+
+#hud {
+  inset: auto 0 20px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: auto;
+  padding: 5px;
+  border: 1px solid #9fd4df35;
+  border-radius: 11px;
+  background: #0d1822eb;
+  color: #d0dee3;
+  box-shadow: 0 4px 18px #020a1129;
+}
+#hud > *,
+#hud button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  height: 32px;
+  padding: 0 10px;
+  color: inherit;
+  background: none;
+  font:
+    500 13px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+#hud button:hover,
+#hud > label:hover {
+  background: #34424d;
+}
+#hud > [role='group']:hover {
+  background: none;
+}
+#hud button:focus-visible,
+#hud label:focus-within {
+  outline: 2px solid #cceafa;
+}
+#hud > label {
+  position: relative;
+  gap: 9px;
+  color: #f4f8f9;
+}
+#hud #scene-picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#hud > [role='group'] {
+  gap: 2px;
+  padding-inline: 7px;
+  margin-right: 3px;
+  border-inline: 1px solid #a0bec52e;
+  border-radius: 0;
+  cursor: default;
+}
+#hud button[aria-pressed='true'] {
+  background: #c2e3e5;
+  color: #132938;
+}
+#hud .icon {
+  padding: 0;
+  width: 32px;
+}
+#hud svg {
+  display: block;
+}
+@media (max-width: 495px) {
+  #hud {
+    flex-wrap: wrap;
+    width: 218px;
+  }
+  #hud > [role='group'] {
+    order: 1;
+    border: 0;
+  }
+}
